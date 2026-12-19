@@ -1,0 +1,14 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "yellowicon375.helperbot-ai",
+	"name": "Helper Bot AI",
+	"version": "0.1.0",
+	"developer": "yellowicon375",
+	"description": "Creates structured Geometry Dash level-design briefs from player prompts."
+}
