@@ -8,7 +8,7 @@
 	},
 	"id": "yellowicon375.helperbot-ai",
 	"name": "Helper Bot AI",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"developer": "yellowicon375",
-	"description": "Creates structured Geometry Dash level-design briefs from player prompts."
+	"description": "Builds editable Geometry Dash level drafts and structured design briefs from player prompts."
 }

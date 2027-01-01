@@ -9,6 +9,7 @@ public:
 
 protected:
     void onBuildPlan(cocos2d::CCObject*);
+    void onGenerateLevel(cocos2d::CCObject*);
 
 private:
     geode::TextInput* m_promptInput = nullptr;

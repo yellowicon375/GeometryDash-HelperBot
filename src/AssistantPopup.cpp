@@ -1,9 +1,17 @@
 #include "AssistantPopup.hpp"
 
 #include "DesignPlan.hpp"
+#include "LevelGenerator.hpp"
 
 #include <Geode/Geode.hpp>
 #include <Geode/utils/web.hpp>
+#include <Geode/binding/EditLevelLayer.hpp>
+#include <Geode/binding/GameLevelManager.hpp>
+#include <Geode/binding/GJGameLevel.hpp>
+#include <Geode/mapping/CCTransitionFade.hpp>
+#include <Geode/cocos/support/zip_support/ZipUtils.h>
+
+#include <utility>
 
 using namespace geode::prelude;
 
@@ -61,16 +69,65 @@ bool AssistantPopup::setup() {
 
     auto menu = CCMenu::create();
     auto buildButton = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create("Create Design Brief"),
+        ButtonSprite::create("Design Brief"),
         this,
         menu_selector(AssistantPopup::onBuildPlan)
     );
-    buildButton->setPosition({ 0.f, -132.f });
+    buildButton->setPosition({ -82.f, -132.f });
     menu->addChild(buildButton);
+
+    auto generateButton = CCMenuItemSpriteExtra::create(
+        ButtonSprite::create("Build Level"),
+        this,
+        menu_selector(AssistantPopup::onGenerateLevel)
+    );
+    generateButton->setPosition({ 82.f, -132.f });
+    menu->addChild(generateButton);
+
     menu->setPosition({ 0.f, 0.f });
     m_mainLayer->addChild(menu);
 
     return true;
+}
+
+void AssistantPopup::onGenerateLevel(CCObject*) {
+    auto prompt = m_promptInput->getString();
+    if (prompt.empty()) {
+        showError("Describe the level you want before building it.");
+        return;
+    }
+
+    auto generated = helperbot::generateLevel(prompt);
+    auto compressedLevel = cocos2d::ZipUtils::compressString(generated.levelString, false, 9, 9);
+    if (compressedLevel.empty()) {
+        showError("The generated level data could not be prepared.");
+        return;
+    }
+
+    auto level = GameLevelManager::sharedState()->createNewLevel();
+    if (!level) {
+        showError("Geometry Dash could not create a new local level.");
+        return;
+    }
+
+    level->m_levelName = generated.name;
+    level->m_levelString = std::move(compressedLevel);
+    level->m_levelType = GJLevelType::Editor;
+    level->m_isEditable = true;
+
+    auto scene = EditLevelLayer::scene(level);
+    if (!scene) {
+        showError("Geometry Dash could not open the generated level in the editor.");
+        return;
+    }
+
+    auto transition = CCTransitionFade::create(0.5f, scene);
+    if (!transition) {
+        showError("Geometry Dash could not transition to the level editor.");
+        return;
+    }
+
+    CCDirector::sharedDirector()->replaceScene(transition);
 }
 
 void AssistantPopup::onBuildPlan(CCObject*) {
